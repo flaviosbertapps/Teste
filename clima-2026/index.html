@@ -1,0 +1,436 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+.cl { font-family: var(--font-anthropic-sans); color: var(--color-fg); display: flex; flex-direction: column; gap: var(--cds-gap-xl); }
+.cl h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.cl h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.cl p { margin: 0; }
+.cl .muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.cl .lead { font-size: var(--cds-font-size-body); max-width: 70ch; }
+.cl .card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); position: relative; }
+.cl .bar { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); align-items: center; }
+.cl .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--cds-gap-md); }
+.cl .kpi .v { font-family: var(--font-anthropic-serif); font-size: 2.4rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.cl .kpi .lbl { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.cl .kpi .ctx { font-size: var(--cds-font-size-caption); margin-top: var(--cds-gap-xs); }
+.cl .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--cds-gap-md); }
+.cl .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: var(--cds-gap-md); }
+.cl .chart { min-height: 220px; position: relative; }
+.cl .chart.tall { min-height: 260px; }
+.cl .heat { min-height: 620px; position: relative; overflow-x: auto; }
+.cl svg text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.cl svg .lab { fill: var(--color-fg); }
+.cl .tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 6px 9px; font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 5; }
+.cl .tabs { display: flex; gap: var(--cds-gap-xs); flex-wrap: wrap; }
+.cl .tabs button { font: inherit; font-size: var(--cds-font-size-caption); padding: 4px 10px; border-radius: 999px; border: 1px solid var(--color-border-line); background: transparent; color: var(--color-fg); cursor: pointer; }
+.cl .tabs button[aria-pressed="true"] { background: var(--color-fg); color: var(--color-bg); }
+.cl .legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); align-items: center; }
+.cl .sw { display: inline-block; width: 14px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
+.cl .swb { display: inline-block; width: 14px; height: 10px; vertical-align: middle; margin-right: 4px; opacity: .35; }
+.cl .tblw { overflow-x: auto; }
+.cl table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.cl th, .cl td { padding: 5px 8px; border-bottom: 1px solid var(--color-border-line); text-align: right; }
+.cl th:first-child, .cl td:first-child, .cl th:nth-child(2), .cl td:nth-child(2) { text-align: left; }
+.cl tr.clk { cursor: pointer; }
+.cl tr.clk:hover td { background: var(--color-bg); }
+.cl details summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+.cl details li { margin: 4px 0; }
+.cl .warm { color: var(--cds-chart-status-critical); }
+</style>
+
+<div class="cl">
+  <header id="topo">
+    <h1>Como o clima mudou no 2º semestre de 2026</h1>
+    <p class="lead" style="margin-top:8px"><span data-draw="resumo" class="dash-skeleton">—</span></p>
+    <p class="muted" style="margin-top:6px">Temperaturas máximas e mínimas e chuva de 1º de julho até <span data-draw="ultimo">—</span>, comparadas com a normal de 1991–2020 no mesmo período. Dados de reanálise ERA5 (Open-Meteo), 54 pontos — capital e uma cidade do interior de cada estado.</p>
+  </header>
+
+  <section id="filtro" class="bar">
+    <label class="muted" for="cl-unit">Ver:</label>
+    <select id="cl-unit" class="dash-select" aria-label="Unidade">
+      <option value="BR">Brasil (todos os pontos)</option>
+      <optgroup label="Regiões">
+        <option value="Norte">Norte</option><option value="Nordeste">Nordeste</option><option value="Centro-Oeste">Centro-Oeste</option><option value="Sudeste">Sudeste</option><option value="Sul">Sul</option>
+      </optgroup>
+      <optgroup label="Estados">
+        <option value="AC">AC – Acre</option><option value="AL">AL – Alagoas</option><option value="AM">AM – Amazonas</option><option value="AP">AP – Amapá</option><option value="BA">BA – Bahia</option><option value="CE">CE – Ceará</option><option value="DF">DF – Distrito Federal</option><option value="ES">ES – Espírito Santo</option><option value="GO">GO – Goiás</option><option value="MA">MA – Maranhão</option><option value="MG">MG – Minas Gerais</option><option value="MS">MS – Mato Grosso do Sul</option><option value="MT">MT – Mato Grosso</option><option value="PA">PA – Pará</option><option value="PB">PB – Paraíba</option><option value="PE">PE – Pernambuco</option><option value="PI">PI – Piauí</option><option value="PR">PR – Paraná</option><option value="RJ">RJ – Rio de Janeiro</option><option value="RN">RN – Rio Grande do Norte</option><option value="RO">RO – Rondônia</option><option value="RR">RR – Roraima</option><option value="RS">RS – Rio Grande do Sul</option><option value="SC">SC – Santa Catarina</option><option value="SE">SE – Sergipe</option><option value="SP">SP – São Paulo</option><option value="TO">TO – Tocantins</option>
+      </optgroup>
+    </select>
+    <span class="muted">Escolha aqui ou clique em um estado no mapa de calor abaixo.</span>
+  </section>
+
+  <section id="kpis" class="kpis" data-source="semestre">
+    <div class="card kpi" id="kpi-tmax" data-embeddable>
+      <div class="lbl">Temperatura máxima média — diferença da normal</div>
+      <div class="v" data-draw="k-tmax">—</div>
+      <div class="ctx" data-draw="k-tmax-rk">—</div>
+    </div>
+    <div class="card kpi" id="kpi-tmin" data-embeddable>
+      <div class="lbl">Temperatura mínima média — diferença da normal</div>
+      <div class="v" data-draw="k-tmin">—</div>
+      <div class="ctx" data-draw="k-tmin-rk">—</div>
+    </div>
+    <div class="card kpi" id="kpi-prcp" data-embeddable>
+      <div class="lbl">Chuva acumulada — % da normal</div>
+      <div class="v" data-draw="k-prcp">—</div>
+      <div class="ctx" data-draw="k-prcp-rk">—</div>
+    </div>
+  </section>
+
+  <section id="mensal">
+    <h2>Mês a mês: quanto cada mês se afastou do normal</h2>
+    <p class="muted" style="margin-bottom:10px">Barras para cima/vermelhas = mais quente (ou mais chuvoso, em azul) que a média de 1991–2020. O mês em andamento conta só até o último dia disponível.</p>
+    <div class="grid3">
+      <div class="card" id="m-tmax" data-embeddable data-source="mensal"><h2>Máximas (°C de diferença)</h2><div class="chart" data-draw="m-tmax"></div></div>
+      <div class="card" id="m-tmin" data-embeddable data-source="mensal"><h2>Mínimas (°C de diferença)</h2><div class="chart" data-draw="m-tmin"></div></div>
+      <div class="card" id="m-prcp" data-embeddable data-source="mensal"><h2>Chuva (% da normal)</h2><div class="chart" data-draw="m-prcp"></div></div>
+    </div>
+  </section>
+
+  <section id="diario">
+    <h2>Dia a dia: 2026 contra a faixa normal</h2>
+    <p class="muted" style="margin-bottom:10px">A faixa sombreada mostra onde ficam 80% dos anos de 1991–2020 (percentis 10–90); a linha tracejada é a média. Quando a linha de 2026 sai da faixa, o dia foi atípico.</p>
+    <div class="grid2">
+      <div class="card" id="d-temp" data-embeddable data-source="diario">
+        <h2>Temperaturas diárias (°C)</h2>
+        <div class="legend"><span><i class="sw" style="background:var(--cds-chart-status-critical)"></i>Máxima 2026</span><span><i class="sw" style="background:#257de0"></i>Mínima 2026</span><span><i class="swb" style="background:var(--cds-chart-muted)"></i>Faixa normal</span></div>
+        <div class="chart tall" data-draw="d-temp"></div>
+      </div>
+      <div class="card" id="d-prcp" data-embeddable data-source="diario">
+        <h2>Chuva acumulada desde 1º de julho (mm)</h2>
+        <div class="legend"><span><i class="sw" style="background:#257de0"></i>2026</span><span><i class="swb" style="background:var(--cds-chart-muted)"></i>Faixa normal</span></div>
+        <div class="chart tall" data-draw="d-prcp"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="historico">
+    <h2>Em perspectiva: o mesmo período em cada ano desde 1991</h2>
+    <p class="muted" style="margin-bottom:10px">Cada ponto é a média (ou o total, para chuva) de 1º de julho até o mesmo dia do ano. 2026 está destacado.</p>
+    <div class="grid3">
+      <div class="card" id="h-tmax" data-embeddable data-source="anual"><h2>Máxima média (°C)</h2><div class="chart" data-draw="h-tmax"></div></div>
+      <div class="card" id="h-tmin" data-embeddable data-source="anual"><h2>Mínima média (°C)</h2><div class="chart" data-draw="h-tmin"></div></div>
+      <div class="card" id="h-prcp" data-embeddable data-source="anual"><h2>Chuva total (mm)</h2><div class="chart" data-draw="h-prcp"></div></div>
+    </div>
+  </section>
+
+  <section id="estados">
+    <h2>Por estado: onde o semestre foi mais fora do normal</h2>
+    <p class="muted" style="margin-bottom:10px">Cada linha é um estado, agrupado por região; cada coluna, um mês. Quanto mais forte a cor, maior o desvio. Clique em uma linha para ver o estado nos gráficos acima.</p>
+    <div class="tabs" role="group" aria-label="Variável do mapa de calor">
+      <button type="button" data-var="tmax" aria-pressed="true">Máximas</button>
+      <button type="button" data-var="tmin" aria-pressed="false">Mínimas</button>
+      <button type="button" data-var="prcp" aria-pressed="false">Chuva</button>
+    </div>
+    <div class="card" id="heatmap" data-embeddable data-source="mensal semestre" style="margin-top:10px">
+      <div class="heat" data-draw="heat"></div>
+      <div class="legend" data-draw="heat-leg"></div>
+    </div>
+  </section>
+
+  <section id="tabela">
+    <h2>Tabela do semestre por estado</h2>
+    <div class="card tblw">
+      <table data-source="semestre" data-row-key="unidade">
+        <thead><tr><th data-field="unidade">UF</th><th data-field="regiao">Região</th><th data-field="a_tmax">Máx. (Δ °C)</th><th data-field="rk_tmax">Posição máx.</th><th data-field="a_tmin">Mín. (Δ °C)</th><th data-field="rk_tmin">Posição mín.</th><th data-field="prcp">Chuva (mm)</th><th data-field="n_prcp">Normal (mm)</th><th data-field="p_prcp">% normal</th></tr></thead>
+        <tbody data-draw="tbl"></tbody>
+      </table>
+      <p class="muted" style="margin-top:8px">“Posição” = ranking do período entre os 36 anos (1991–2026); 1º = o mais quente.</p>
+    </div>
+  </section>
+
+  <details id="metodo">
+    <summary>Como os números foram feitos e limitações</summary>
+    <ul class="muted">
+      <li>Fonte: reanálise ERA5 (ECMWF/Copernicus) pela API histórica do Open-Meteo — uma reconstrução em grade a partir de observações, não leituras diretas de estações. Os últimos ~5 dias usam a versão preliminar (ERA5T).</li>
+      <li>Cada estado é a média de 2 pontos (capital + uma cidade do interior); regiões e Brasil são médias simples dos pontos, sem ponderar por área. Estados grandes (AM, PA, MT, BA, MG) ficam menos representados.</li>
+      <li>Normal = média de 1991–2020 no mesmo intervalo de dias. Chuva tem muita variação natural: em períodos secos, % da normal pode exagerar diferenças pequenas em milímetros.</li>
+      <li>O semestre ainda não terminou: todos os totais vão de 1º de julho até o último dia disponível, e os anos anteriores são cortados no mesmo dia para a comparação ser justa.</li>
+      <li>Por que não estações do INMET/NOAA: a base global da NOAA (GHCN) tem só 9 estações brasileiras com dados de 2026, insuficiente para análise por estado.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+(function () {
+  window.CL = window.CL || { unit: 'BR', hv: 'tmax' };
+  const MES = { 7: 'jul', 8: 'ago', 9: 'set', 10: 'out', 11: 'nov', 12: 'dez' };
+  const NOMES = { BR: 'Brasil' };
+  document.querySelectorAll('#cl-unit option').forEach((o) => { NOMES[o.value] = o.value.length === 2 ? o.textContent.slice(5) : o.textContent.replace(' (todos os pontos)', ''); });
+  window.CL.NOMES = NOMES; window.CL.MES = MES;
+  const RED = 'var(--cds-chart-status-critical)', BLUE = '#257de0', BROWN = '#b8741a';
+  window.CL.C = { RED, BLUE, BROWN };
+  const fmt1 = d3.format('+.1f'), nf = d3.format('.0f');
+  window.CL.fmtT = (v) => (v == null ? '—' : fmt1(v).replace('.', ',') + ' °C');
+  window.CL.fmtP = (v) => (v == null ? '—' : nf(v) + '%');
+  window.CL.redraw = () => ['resumo','k-tmax','k-tmin','k-prcp','k-tmax-rk','k-tmin-rk','k-prcp-rk','m-tmax','m-tmin','m-prcp','d-temp','d-prcp','h-tmax','h-tmin','h-prcp','heat','tbl'].forEach((n) => dash.draw(n));
+  window.CL.setUnit = (u) => {
+    window.CL.unit = u;
+    document.querySelectorAll('#cl-unit').forEach((s) => { s.value = u; });
+    window.CL.redraw();
+  };
+  document.querySelectorAll('#cl-unit').forEach((s) => s.addEventListener('change', () => window.CL.setUnit(s.value)));
+  document.querySelectorAll('.cl .tabs button').forEach((b) => b.addEventListener('click', () => {
+    window.CL.hv = b.dataset.var;
+    document.querySelectorAll('.cl .tabs button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    dash.draw('heat'); dash.draw('heat-leg');
+  }));
+  window.CL.tip = (el) => {
+    let t = el.querySelector(':scope > .tip');
+    if (!t) { t = document.createElement('div'); t.className = 'tip'; t.hidden = true; el.appendChild(t); }
+    return {
+      show(ev, lines) {
+        t.replaceChildren(...lines.map((l, i) => { const d = document.createElement('div'); d.textContent = l; if (i === 0) d.style.fontWeight = '600'; return d; }));
+        t.hidden = false;
+        const r = el.getBoundingClientRect(); let x = ev.clientX - r.left + 12, y = ev.clientY - r.top + 12;
+        if (x + t.offsetWidth > el.clientWidth) x = ev.clientX - r.left - t.offsetWidth - 12;
+        t.style.left = Math.max(0, x) + 'px'; t.style.top = y + 'px';
+      },
+      hide() { t.hidden = true; }
+    };
+  };
+})();
+</script>
+
+<script>
+(function () {
+  const CL = window.CL;
+  const row = (id, u) => { const d = dash.data(id); return d.status === 'ok' ? d.data.find((r) => r.unidade === u) : null; };
+  const ordinal = (n) => n + 'º';
+  function kpi(name, field, fmt) {
+    dash.draw(name, (el) => {
+      const r = row('semestre', CL.unit);
+      el.setAttribute('data-source', 'semestre'); el.setAttribute('data-field', field); el.setAttribute('data-where', 'unidade=' + encodeURIComponent(CL.unit));
+      el.textContent = r ? fmt(r[field]) : '—';
+      el.className = 'v' + (r && field !== 'p_prcp' && r[field] > 0.5 ? ' warm' : '');
+    });
+  }
+  kpi('k-tmax', 'a_tmax', CL.fmtT); kpi('k-tmin', 'a_tmin', CL.fmtT); kpi('k-prcp', 'p_prcp', CL.fmtP);
+  function rk(name, field, txt) {
+    dash.draw(name, (el) => {
+      const r = row('semestre', CL.unit);
+      el.textContent = r ? txt(r) : '—';
+    });
+  }
+  rk('k-tmax-rk', 'rk_tmax', (r) => `${ordinal(r.rk_tmax)} mais quente de 36 anos em ${CL.NOMES[CL.unit]}`);
+  rk('k-tmin-rk', 'rk_tmin', (r) => `${ordinal(r.rk_tmin)} noites mais quentes de 36 anos`);
+  rk('k-prcp-rk', 'p_prcp', (r) => `${Math.round(r.prcp)} mm contra ${Math.round(r.n_prcp)} mm normais · ${r.rk_wet <= r.rk_dry ? ordinal(r.rk_wet) + ' mais chuvoso' : ordinal(r.rk_dry) + ' mais seco'} de 36 anos`);
+
+  dash.draw('ultimo', (el) => {
+    const d = dash.data('diario');
+    const last = d.status === 'ok' && d.data.length ? d3.max(d.data, (r) => r.data) : null;
+    el.textContent = last ? d3.utcFormat('%d/%m/%Y')(new Date(last + 'T12:00:00Z')) : '—';
+  });
+
+  dash.draw('resumo', (el) => {
+    const d = dash.data('semestre');
+    if (d.status === 'loading') { el.classList.add('dash-skeleton'); el.textContent = '—'; return; }
+    el.classList.remove('dash-skeleton');
+    if (d.status !== 'ok') { el.textContent = 'Não foi possível carregar os dados.'; return; }
+    const br = d.data.find((r) => r.unidade === 'BR'); const ufs = d.data.filter((r) => r.tipo === 'uf');
+    const hot = ufs.filter((r) => r.a_tmax >= 0.5).length;
+    const top = ufs.slice().sort((a, b) => b.a_tmax - a.a_tmax)[0];
+    const dry = ufs.slice().sort((a, b) => a.p_prcp - b.p_prcp)[0];
+    const wet = ufs.slice().sort((a, b) => b.p_prcp - a.p_prcp)[0];
+    const sinal = (v) => (v >= 0 ? 'acima' : 'abaixo');
+    el.textContent = `No Brasil, as máximas ficaram ${CL.fmtT(Math.abs(br.a_tmax)).replace('+', '')} ${sinal(br.a_tmax)} do normal e as mínimas ${CL.fmtT(Math.abs(br.a_tmin)).replace('+', '')} ${sinal(br.a_tmin)}, com ${CL.fmtP(br.p_prcp)} da chuva esperada. ${hot} de 27 estados tiveram máximas pelo menos 0,5 °C acima do normal; o maior desvio foi em ${CL.NOMES[top.unidade]} (${CL.fmtT(top.a_tmax)}). Chuva mais abaixo do normal: ${CL.NOMES[dry.unidade]} (${CL.fmtP(dry.p_prcp)}); mais acima: ${CL.NOMES[wet.unidade]} (${CL.fmtP(wet.p_prcp)}).`;
+  });
+})();
+</script>
+
+<script>
+(function () {
+  const CL = window.CL;
+  function empty(el, msg) { el.replaceChildren(); const p = document.createElement('p'); p.className = 'muted'; p.textContent = msg; el.appendChild(p); }
+  function status(el, id) {
+    const d = dash.data(id);
+    if (d.status === 'ok') return d.data;
+    if (d.status === 'error') empty(el, 'Falha ao carregar este gráfico.'); else el.replaceChildren();
+    return null;
+  }
+  // Monthly diverging bars
+  function monthly(name, field, kind) {
+    dash.draw(name, (el) => {
+      const data = status(el, 'mensal'); if (!data) return;
+      const rows = data.filter((r) => r.unidade === CL.unit);
+      const W = el.clientWidth || 300, H = 220, m = { t: 18, r: 8, b: 26, l: 40 };
+      const val = (r) => (kind === 'p' ? (r[field] == null ? 0 : r[field] - 100) : r[field]);
+      const ext = d3.max(rows, (r) => Math.abs(val(r))) || 1;
+      const lim = kind === 'p' ? Math.max(40, ext * 1.15) : Math.max(1, ext * 1.15);
+      const x = d3.scaleBand().domain(rows.map((r) => r.m)).range([m.l, W - m.r]).padding(0.3);
+      const y = d3.scaleLinear().domain([-lim, lim]).range([H - m.b, m.t]).nice();
+      const svg = d3.create('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Desvio mensal em relação à normal');
+      svg.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).style('stroke', 'var(--cds-chart-grid)');
+      svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(0).tickFormat((v) => (kind === 'p' ? (v + 100) + '%' : (v > 0 ? '+' : '') + v))).call((g) => g.select('.domain').remove());
+      svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-axis)');
+      const col = (r) => (kind === 'p' ? (val(r) >= 0 ? CL.C.BLUE : CL.C.BROWN) : (val(r) >= 0 ? CL.C.RED : CL.C.BLUE));
+      svg.append('g').selectAll('rect').data(rows).join('rect')
+        .attr('x', (r) => x(r.m)).attr('width', x.bandwidth())
+        .attr('y', (r) => Math.min(y(0), y(val(r)))).attr('height', (r) => Math.max(1, Math.abs(y(val(r)) - y(0))))
+        .attr('rx', 3).style('fill', col).style('opacity', (r) => (r.partial ? 0.55 : 1));
+      svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'lab').attr('text-anchor', 'middle')
+        .attr('x', (r) => x(r.m) + x.bandwidth() / 2).attr('y', (r) => (val(r) >= 0 ? y(val(r)) - 4 : y(val(r)) + 12))
+        .text((r) => (kind === 'p' ? CL.fmtP(r[field]) : d3.format('+.1f')(r[field]).replace('.', ',')));
+      svg.append('g').selectAll('text').data(rows).join('text').attr('text-anchor', 'middle').attr('x', (r) => x(r.m) + x.bandwidth() / 2).attr('y', H - 8)
+        .text((r) => CL.MES[r.m] + (r.partial ? '*' : ''));
+      const tip = CL.tip(el);
+      svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (r) => x(r.m) - x.step() * x.padding() / 2).attr('width', x.step()).attr('y', m.t).attr('height', H - m.t - m.b).style('fill', 'transparent')
+        .on('pointermove', (ev, r) => {
+          const lines = kind === 'p'
+            ? [CL.MES[r.m] + (r.partial ? ' (parcial)' : ''), `2026: ${Math.round(r.prcp)} mm`, `Normal: ${Math.round(r.n_prcp)} mm`, `${CL.fmtP(r.p_prcp)} da normal`]
+            : [CL.MES[r.m] + (r.partial ? ' (parcial)' : ''), `2026: ${r[field.slice(2)].toFixed(1).replace('.', ',')} °C`, `Normal: ${r['n_' + field.slice(2)].toFixed(1).replace('.', ',')} °C`, `Diferença: ${CL.fmtT(r[field])}`];
+          tip.show(ev, lines);
+        }).on('pointerleave', () => tip.hide());
+      const t = el.querySelector(':scope > .tip');
+      el.replaceChildren(svg.node()); if (t) el.appendChild(t);
+    });
+  }
+  monthly('m-tmax', 'a_tmax', 't'); monthly('m-tmin', 'a_tmin', 't'); monthly('m-prcp', 'p_prcp', 'p');
+
+  // Daily charts
+  const parse = (s) => new Date(s + 'T12:00:00Z');
+  function daily(name, series) {
+    dash.draw(name, (el) => {
+      const data = status(el, 'diario'); if (!data) return;
+      const rows = data.filter((r) => r.unidade === CL.unit).map((r) => ({ ...r, d: parse(r.data) }));
+      if (!rows.length) { empty(el, 'Sem dados.'); return; }
+      const W = el.clientWidth || 340, H = 260, m = { t: 10, r: 10, b: 24, l: 38 };
+      const all = series.flatMap((s) => rows.flatMap((r) => [r[s.v], r[s.lo], r[s.hi]]));
+      const x = d3.scaleUtc().domain(d3.extent(rows, (r) => r.d)).range([m.l, W - m.r]);
+      const y = d3.scaleLinear().domain(d3.extent(all)).nice().range([H - m.b, m.t]);
+      const svg = d3.create('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Série diária de 2026 com faixa normal');
+      svg.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).style('stroke', 'var(--cds-chart-grid)');
+      svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(0)).call((g) => g.select('.domain').remove());
+      svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(d3.utcMonth.every(W < 420 ? 2 : 1)).tickFormat(d3.utcFormat('%b')).tickSize(0).tickPadding(8)).call((g) => g.select('.domain').remove());
+      series.forEach((s) => {
+        svg.append('path').datum(rows).attr('d', d3.area().x((r) => x(r.d)).y0((r) => y(r[s.lo])).y1((r) => y(r[s.hi]))).style('fill', 'var(--cds-chart-muted)').style('opacity', 0.35);
+        svg.append('path').datum(rows).attr('d', d3.line().x((r) => x(r.d)).y((r) => y(r[s.c]))).style('fill', 'none').style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '4 3').style('stroke-width', 1.5);
+        svg.append('path').datum(rows).attr('d', d3.line().x((r) => x(r.d)).y((r) => y(r[s.v]))).style('fill', 'none').style('stroke', s.col).style('stroke-width', s.w || 1.5);
+      });
+      const cross = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)').style('visibility', 'hidden');
+      const tip = CL.tip(el);
+      const fmtD = d3.utcFormat('%d/%m');
+      svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
+        .on('pointermove', (ev) => {
+          const [px] = d3.pointer(ev); const dt = x.invert(px); const i = Math.min(rows.length - 1, Math.max(0, d3.bisector((r) => r.d).center(rows, dt)));
+          const r = rows[i]; cross.attr('x1', x(r.d)).attr('x2', x(r.d)).style('visibility', 'visible');
+          tip.show(ev, [fmtD(r.d) + '/2026', ...series.map((s) => `${s.nome}: ${r[s.v].toFixed(1).replace('.', ',')} ${s.u} (normal ${r[s.c].toFixed(1).replace('.', ',')})`)]);
+        }).on('pointerleave', () => { cross.style('visibility', 'hidden'); tip.hide(); });
+      const t = el.querySelector(':scope > .tip');
+      el.replaceChildren(svg.node()); if (t) el.appendChild(t);
+    });
+  }
+  daily('d-temp', [
+    { v: 'tmax', c: 'c_tmax', lo: 'c_tmax_lo', hi: 'c_tmax_hi', col: CL.C.RED, nome: 'Máx', u: '°C' },
+    { v: 'tmin', c: 'c_tmin', lo: 'c_tmin_lo', hi: 'c_tmin_hi', col: CL.C.BLUE, nome: 'Mín', u: '°C' }]);
+  daily('d-prcp', [{ v: 'cum', c: 'c_cum', lo: 'c_cum_lo', hi: 'c_cum_hi', col: CL.C.BLUE, nome: 'Acumulado', u: 'mm', w: 2.5 }]);
+
+  // Historic series
+  function hist(name, field, col, unit) {
+    dash.draw(name, (el) => {
+      const data = status(el, 'anual'); if (!data) return;
+      const rows = data.filter((r) => r.unidade === CL.unit);
+      const W = el.clientWidth || 300, H = 220, m = { t: 14, r: 12, b: 24, l: 42 };
+      const x = d3.scaleLinear().domain(d3.extent(rows, (r) => r.ano)).range([m.l, W - m.r]);
+      const y = d3.scaleLinear().domain(d3.extent(rows, (r) => r[field])).nice().range([H - m.b, m.t]);
+      const svg = d3.create('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Série histórica 1991–2026');
+      svg.append('g').selectAll('line').data(y.ticks(4)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).style('stroke', 'var(--cds-chart-grid)');
+      svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(0).tickFormat(d3.format(field === 'prcp' ? '.0f' : '.1f'))).call((g) => g.select('.domain').remove());
+      svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues([1991, 2000, 2010, 2020, 2026]).tickFormat(d3.format('d')).tickSize(0).tickPadding(8)).call((g) => g.select('.domain').remove());
+      const base = rows.filter((r) => r.ano <= 2020); const nm = d3.mean(base, (r) => r[field]);
+      svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(nm)).attr('y2', y(nm)).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '4 3');
+      svg.append('text').attr('x', W - m.r).attr('y', y(nm) - 4).attr('text-anchor', 'end').text('normal 1991–2020');
+      if (field === 'prcp') {
+        const bw = Math.max(2, (W - m.l - m.r) / rows.length - 2);
+        svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (r) => x(r.ano) - bw / 2).attr('width', bw).attr('y', (r) => y(r[field])).attr('height', (r) => H - m.b - y(r[field])).attr('rx', 2)
+          .style('fill', (r) => (r.ano === 2026 ? col : 'var(--cds-chart-muted)'));
+      } else {
+        svg.append('path').datum(rows).attr('d', d3.line().x((r) => x(r.ano)).y((r) => y(r[field]))).style('fill', 'none').style('stroke', 'var(--cds-chart-muted)').style('stroke-width', 1.5);
+        svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (r) => x(r.ano)).attr('cy', (r) => y(r[field])).attr('r', (r) => (r.ano === 2026 ? 5 : 2))
+          .style('fill', (r) => (r.ano === 2026 ? col : 'var(--cds-chart-muted)')).style('stroke', 'var(--color-panel)').style('stroke-width', (r) => (r.ano === 2026 ? 2 : 0));
+      }
+      const last = rows.find((r) => r.ano === 2026);
+      if (last) svg.append('text').attr('class', 'lab').attr('x', x(2026) - 6).attr('y', y(last[field]) - 8).attr('text-anchor', 'end').style('font-weight', 600).text('2026: ' + (field === 'prcp' ? Math.round(last[field]) + ' mm' : last[field].toFixed(1).replace('.', ',') + ' °C'));
+      const tip = CL.tip(el);
+      svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
+        .on('pointermove', (ev) => { const ano = Math.round(x.invert(d3.pointer(ev)[0])); const r = rows.find((q) => q.ano === ano); if (r) tip.show(ev, [String(ano), field === 'prcp' ? Math.round(r[field]) + ' mm' : r[field].toFixed(1).replace('.', ',') + ' ' + unit]); })
+        .on('pointerleave', () => tip.hide());
+      const t = el.querySelector(':scope > .tip');
+      el.replaceChildren(svg.node()); if (t) el.appendChild(t);
+    });
+  }
+  hist('h-tmax', 'tmax', CL.C.RED, '°C'); hist('h-tmin', 'tmin', CL.C.BLUE, '°C'); hist('h-prcp', 'prcp', CL.C.BLUE, 'mm');
+})();
+</script>
+
+<script>
+(function () {
+  const CL = window.CL;
+  const REG = ['Norte', 'Nordeste', 'Centro-Oeste', 'Sudeste', 'Sul'];
+  const colorT = d3.scaleDiverging([-3, 0, 3], (t) => d3.interpolateRdBu(1 - t)).clamp(true);
+  const colorP = d3.scaleDiverging([Math.log(0.25), 0, Math.log(4)], d3.interpolateBrBG).clamp(true);
+  function cellColor(v, kind) { if (v == null) return 'var(--color-bg)'; return kind === 'prcp' ? colorP(Math.log(Math.max(v, 1) / 100)) : colorT(v); }
+  function cellText(v, kind) { if (v == null) return ''; return kind === 'prcp' ? Math.round(v) + '%' : d3.format('+.1f')(v).replace('.', ','); }
+  dash.draw('heat', (el) => {
+    const M = dash.data('mensal'), S = dash.data('semestre');
+    if (M.status !== 'ok' || S.status !== 'ok') { el.replaceChildren(); if (M.status === 'error' || S.status === 'error') { const p = document.createElement('p'); p.className = 'muted'; p.textContent = 'Falha ao carregar o mapa de calor.'; el.appendChild(p); } return; }
+    const kind = CL.hv; const f = kind === 'prcp' ? 'p_prcp' : 'a_' + kind;
+    const months = [...new Set(M.data.map((r) => r.m))].sort((a, b) => a - b);
+    const lines = [];
+    REG.forEach((rg) => {
+      lines.push({ id: rg, label: rg, reg: true });
+      S.data.filter((r) => r.tipo === 'uf' && r.regiao === rg).sort((a, b) => a.unidade.localeCompare(b.unidade)).forEach((r) => lines.push({ id: r.unidade, label: r.unidade + ' · ' + CL.NOMES[r.unidade] }));
+    });
+    lines.unshift({ id: 'BR', label: 'Brasil', reg: true });
+    const W = Math.max(el.clientWidth || 560, 460), rh = 18, lw = W < 600 ? 60 : 170, top = 26;
+    const cols = [...months.map((mm) => ({ k: mm, t: CL.MES[mm] })), { k: 'S', t: 'Semestre' }];
+    const cw = (W - lw - 8) / cols.length;
+    const H = top + lines.length * (rh + 2) + 4;
+    const svg = d3.create('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Mapa de calor dos desvios mensais por estado');
+    svg.append('g').selectAll('text').data(cols).join('text').attr('x', (c, i) => lw + i * cw + cw / 2).attr('y', 16).attr('text-anchor', 'middle').style('font-weight', (c) => (c.k === 'S' ? 600 : 400)).text((c) => c.t);
+    const tip = CL.tip(el);
+    const g = svg.append('g').selectAll('g').data(lines).join('g').attr('transform', (l, i) => `translate(0,${top + i * (rh + 2)})`).style('cursor', 'pointer')
+      .on('click', (ev, l) => CL.setUnit(l.id));
+    g.append('rect').attr('x', 0).attr('width', W).attr('height', rh).style('fill', (l) => (l.id === CL.unit ? 'var(--color-bg)' : 'transparent'));
+    g.append('text').attr('class', 'lab').attr('x', 4).attr('y', rh - 5).style('font-weight', (l) => (l.reg || l.id === CL.unit ? 600 : 400)).text((l) => (lw < 100 ? l.id.slice(0, 8) : l.label));
+    g.each(function (l) {
+      const gg = d3.select(this);
+      cols.forEach((c, i) => {
+        const r = c.k === 'S' ? S.data.find((q) => q.unidade === l.id) : M.data.find((q) => q.unidade === l.id && q.m === c.k);
+        const v = r ? r[f] : null;
+        const cx = lw + i * cw;
+        gg.append('rect').attr('x', cx + 1).attr('width', cw - 2).attr('height', rh).attr('rx', 3).style('fill', cellColor(v, kind)).style('stroke', c.k === 'S' ? 'var(--color-fg)' : 'none').style('stroke-width', c.k === 'S' ? 0.6 : 0)
+          .on('pointermove', (ev) => {
+            if (!r) return;
+            const ln = [CL.NOMES[l.id] + ' · ' + (c.k === 'S' ? 'semestre até agora' : CL.MES[c.k] + (r.partial ? ' (parcial)' : ''))];
+            if (kind === 'prcp') ln.push(`${Math.round(r.prcp)} mm (normal ${Math.round(r.n_prcp)} mm)`, `${CL.fmtP(r.p_prcp)} da normal`);
+            else if (c.k === 'S') ln.push(`Diferença: ${CL.fmtT(v)}`, `${r['rk_' + kind]}º mais quente em 36 anos`);
+            else ln.push(`2026: ${r[kind].toFixed(1).replace('.', ',')} °C · normal ${r['n_' + kind].toFixed(1).replace('.', ',')} °C`, `Diferença: ${CL.fmtT(v)}`);
+            tip.show(ev, ln);
+          }).on('pointerleave', () => tip.hide());
+        const lum = v == null ? 1 : d3.hsl(d3.color(cellColor(v, kind))).l;
+        gg.append('text').attr('x', cx + cw / 2).attr('y', rh - 5).attr('text-anchor', 'middle').style('pointer-events', 'none').style('fill', lum < 0.45 ? '#fff' : '#222').style('font-variant-numeric', 'tabular-nums').text(cellText(v, kind));
+      });
+    });
+    const t = el.querySelector(':scope > .tip');
+    el.replaceChildren(svg.node()); if (t) el.appendChild(t);
+  });
+  dash.draw('heat-leg', (el) => {
+    const kind = CL.hv;
+    const items = kind === 'prcp'
+      ? [[25, '≤25% (muito seco)'], [60, '60%'], [100, 'normal'], [160, '160%'], [400, '≥400% (muito chuvoso)']]
+      : [[-3, '≤ −3 °C'], [-1.5, '−1,5'], [0, 'normal'], [1.5, '+1,5'], [3, '≥ +3 °C']];
+    el.replaceChildren(...items.map(([v, t]) => { const s = document.createElement('span'); const i = document.createElement('i'); i.className = 'swb'; i.style.opacity = 1; i.style.background = cellColor(v, kind); s.append(i, t); return s; }));
+  });
+
+  dash.draw('tbl', (tb) => {
+    const S = dash.data('semestre'); if (S.status !== 'ok') { tb.replaceChildren(); return; }
+    const rows = S.data.filter((r) => r.tipo === 'uf').sort((a, b) => b.a_tmax - a.a_tmax);
+    tb.replaceChildren(...rows.map((r) => {
+      const tr = document.createElement('tr'); tr.className = 'clk'; tr.addEventListener('click', () => { CL.setUnit(r.unidade); document.getElementById('kpis')?.scrollIntoView({ behavior: 'smooth' }); });
+      [r.unidade, r.regiao, CL.fmtT(r.a_tmax), r.rk_tmax + 'º', CL.fmtT(r.a_tmin), r.rk_tmin + 'º', Math.round(r.prcp), Math.round(r.n_prcp), CL.fmtP(r.p_prcp)].forEach((v) => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
+      return tr;
+    }));
+  });
+})();
+</script>
