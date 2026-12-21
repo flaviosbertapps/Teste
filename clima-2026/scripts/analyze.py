@@ -58,7 +58,7 @@ for uid, *_ in units:
     nb = {k: float(np.mean(ser[k][:30])) for k in ser}
     def rank(k, rev=True):
         s = sorted(ser[k], reverse=rev); return s.index(ser[k][-1]) + 1
-    U["h2"] = {"a_tmax": round(ser["tmax"][-1]-nb["tmax"],2), "a_tmin": round(ser["tmin"][-1]-nb["tmin"],2),
+    U["h2"] = {"d_prcp": round(ser["prcp"][-1]-nb["prcp"],0), "a_tmax": round(ser["tmax"][-1]-nb["tmax"],2), "a_tmin": round(ser["tmin"][-1]-nb["tmin"],2),
                "p_prcp": round(100*ser["prcp"][-1]/nb["prcp"],0), "prcp": ser["prcp"][-1], "n_prcp": round(nb["prcp"],0),
                "rk_tmax": rank("tmax"), "rk_tmin": rank("tmin"), "rk_wet": rank("prcp"), "rk_dry": rank("prcp", False)}
     # daily 2026 vs climatology (7-day smoothed temps), cumulative rain with p10/p90
@@ -73,6 +73,15 @@ for uid, *_ in units:
         "c_tmin_hi": np.round(smooth(np.percentile(base[:,1,:],90,axis=0)),1).tolist(), "c_tmin_lo": np.round(smooth(np.percentile(base[:,1,:],10,axis=0)),1).tolist(),
         "cum": np.round(np.cumsum(a26u[2]),1).tolist(), "c_cum": np.round(cum.mean(0),1).tolist(),
         "c_cum_lo": np.round(np.percentile(cum,10,axis=0),1).tolist(), "c_cum_hi": np.round(np.percentile(cum,90,axis=0),1).tolist()}
+    # chuva mensal por ano; dezembro cortado no último dia de 2026 em todos os anos
+    cm = []
+    for y in YEARS:
+        dts, a = per[y]
+        for m in MONTHS:
+            if m > lastd.month: continue
+            k = [i for i,s in enumerate(dts) if int(s[5:7])==m and (m != lastd.month or int(s[8:]) <= lastd.day)]
+            cm.append({"ano": y, "m": m, "prcp": round(float(a[2,k].sum()),1), "parcial": m == lastd.month})
+    U["cm"] = cm
     out["data"][uid] = U
 
 ODIR = "/tmp/claude-0/s/770076803897/scratchpad/data/out"; os.makedirs(ODIR, exist_ok=True)
@@ -81,11 +90,12 @@ uinfo = {u["id"]: u for u in out["units"]}
 def base(r, uid): u = uinfo[uid]; return {"unidade": uid, "tipo": u["type"], "regiao": u["region"] or (uid if u["type"]=="regiao" else None), **r}
 M = [{"label":"analyze.py","value":code,"type":"code","lang":"python"},{"label":"points.py","value":pts,"type":"code","lang":"python"},
      {"label":"Fonte","value":out["meta"]["source"]},{"label":"Normal","value":"1991–2020"},{"label":"Último dia","value":last}]
-tabs = {"mensal":[], "semestre":[], "anual":[], "diario":[]}
+tabs = {"mensal":[], "semestre":[], "anual":[], "diario":[], "chuva_mensal":[]}
 for uid, U in out["data"].items():
     for r in U["monthly"]:
         if r: tabs["mensal"].append(base(r, uid))
     tabs["semestre"].append(base(U["h2"], uid))
+    for r in U["cm"]: tabs["chuva_mensal"].append(base(r, uid))
     for i,y in enumerate(YEARS): tabs["anual"].append(base({"ano":y,"tmax":U["series"]["tmax"][i],"tmin":U["series"]["tmin"][i],"prcp":U["series"]["prcp"][i]}, uid))
     dd = U["daily"]
     for i in range(n): tabs["diario"].append({"unidade": uid, "data": d26[i], **{k: dd[k][i] for k in dd}})

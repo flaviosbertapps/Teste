@@ -36,6 +36,15 @@
 .cl details summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
 .cl details li { margin: 4px 0; }
 .cl .warm { color: var(--cds-chart-status-critical); }
+.cl .mapwrap { display: grid; grid-template-columns: minmax(0, 3fr) minmax(200px, 1fr); gap: var(--cds-gap-lg); align-items: start; }
+@media (max-width: 720px) { .cl .mapwrap { grid-template-columns: 1fr; } }
+.cl .map { min-height: 420px; position: relative; }
+.cl .reglist { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+.cl .reg { border-left: 4px solid var(--color-border-line); padding: 4px 10px; cursor: pointer; }
+.cl .reg .n { font-weight: var(--cds-font-weight-medium); }
+.cl .reg .mm { font-family: var(--font-anthropic-serif); font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.cl .multi { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--cds-gap-md); }
+.cl .rc { min-height: 240px; position: relative; }
 </style>
 
 <div class="cl">
@@ -74,6 +83,50 @@
       <div class="lbl">Chuva acumulada — % da normal</div>
       <div class="v" data-draw="k-prcp">—</div>
       <div class="ctx" data-draw="k-prcp-rk">—</div>
+    </div>
+  </section>
+
+
+  <section id="chuva-mapa">
+    <h2>Mapa da chuva: quanto choveu a mais (ou a menos) em cada lugar</h2>
+    <p class="muted" style="margin-bottom:10px">Chuva de 1º de julho até o último dia disponível comparada com a média de 1991–2020 no mesmo período. Azul = choveu mais que o normal; marrom = menos. “mm a mais” é a média dos pontos de cada região.</p>
+    <div class="tabs" role="group" aria-label="Medida do mapa">
+      <button type="button" data-mapvar="p" aria-pressed="true">% da normal</button>
+      <button type="button" data-mapvar="d" aria-pressed="false">mm a mais</button>
+    </div>
+    <div class="card mapwrap" id="mapa-chuva" data-embeddable data-source="semestre ufs" style="margin-top:10px">
+      <div>
+        <div class="map" data-draw="mapa"></div>
+        <div class="legend" data-draw="mapa-leg"></div>
+      </div>
+      <div class="reglist">
+        <div class="reg" data-reg="BR"><div class="n">Brasil</div><div class="mm" data-draw="rg-BR">—</div><div class="muted" data-draw="rgp-BR">—</div></div>
+        <div class="reg" data-reg="Norte"><div class="n">Norte</div><div class="mm" data-draw="rg-Norte">—</div><div class="muted" data-draw="rgp-Norte">—</div></div>
+        <div class="reg" data-reg="Nordeste"><div class="n">Nordeste</div><div class="mm" data-draw="rg-Nordeste">—</div><div class="muted" data-draw="rgp-Nordeste">—</div></div>
+        <div class="reg" data-reg="Centro-Oeste"><div class="n">Centro-Oeste</div><div class="mm" data-draw="rg-Centro-Oeste">—</div><div class="muted" data-draw="rgp-Centro-Oeste">—</div></div>
+        <div class="reg" data-reg="Sudeste"><div class="n">Sudeste</div><div class="mm" data-draw="rg-Sudeste">—</div><div class="muted" data-draw="rgp-Sudeste">—</div></div>
+        <div class="reg" data-reg="Sul"><div class="n">Sul</div><div class="mm" data-draw="rg-Sul">—</div><div class="muted" data-draw="rgp-Sul">—</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="chuva-anos">
+    <h2>Chuva mês a mês: 2026 contra os últimos 10 anos</h2>
+    <p class="muted" style="margin-bottom:10px">Linhas cinza = cada ano de 2016 a 2025; tracejado = média desses 10 anos; azul = 2026. O número sobre cada mês é quanto 2026 choveu a mais (ou a menos) que essa média. Dezembro vai só até o último dia disponível em todos os anos.</p>
+    <div class="bar">
+      <label class="muted" for="cl-rc">Mostrar:</label>
+      <select id="cl-rc" class="dash-select" aria-label="Regiões do gráfico de chuva">
+        <option value="ALL">Todas as regiões</option>
+        <option value="BR">Brasil</option>
+        <option value="Norte">Norte</option><option value="Nordeste">Nordeste</option><option value="Centro-Oeste">Centro-Oeste</option><option value="Sudeste">Sudeste</option><option value="Sul">Sul</option>
+        <optgroup label="Estados">
+          <option value="AC">AC</option><option value="AL">AL</option><option value="AM">AM</option><option value="AP">AP</option><option value="BA">BA</option><option value="CE">CE</option><option value="DF">DF</option><option value="ES">ES</option><option value="GO">GO</option><option value="MA">MA</option><option value="MG">MG</option><option value="MS">MS</option><option value="MT">MT</option><option value="PA">PA</option><option value="PB">PB</option><option value="PE">PE</option><option value="PI">PI</option><option value="PR">PR</option><option value="RJ">RJ</option><option value="RN">RN</option><option value="RO">RO</option><option value="RR">RR</option><option value="RS">RS</option><option value="SC">SC</option><option value="SE">SE</option><option value="SP">SP</option><option value="TO">TO</option>
+        </optgroup>
+      </select>
+    </div>
+    <div class="legend" style="margin:8px 0"><span><i class="sw" style="background:#257de0;height:3px"></i>2026</span><span><i class="sw" style="background:var(--cds-chart-reference)"></i>Média 2016–2025</span><span><i class="sw" style="background:var(--cds-chart-muted)"></i>Cada ano 2016–2025</span></div>
+    <div class="card" id="chuva-meses" data-embeddable data-source="chuva_mensal">
+      <div class="multi" data-draw="rc"></div>
     </div>
   </section>
 
@@ -431,6 +484,131 @@
       [r.unidade, r.regiao, CL.fmtT(r.a_tmax), r.rk_tmax + 'º', CL.fmtT(r.a_tmin), r.rk_tmin + 'º', Math.round(r.prcp), Math.round(r.n_prcp), CL.fmtP(r.p_prcp)].forEach((v) => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
       return tr;
     }));
+  });
+})();
+</script>
+
+<script>
+(function () {
+  const CL = window.CL;
+  CL.mapv = CL.mapv || 'p'; CL.rc = CL.rc || 'ALL';
+  const colorP = d3.scaleDiverging([Math.log(0.25), 0, Math.log(4)], d3.interpolateBrBG).clamp(true);
+  const colorD = d3.scaleDiverging([-400, 0, 400], d3.interpolateBrBG).clamp(true);
+  const col = (r) => (CL.mapv === 'p' ? colorP(Math.log(Math.max(r.p_prcp, 1) / 100)) : colorD(r.d_prcp));
+  const mm = (v) => (v >= 0 ? '+' : '−') + Math.abs(Math.round(v)) + ' mm';
+  document.querySelectorAll('.cl [data-mapvar]').forEach((b) => b.addEventListener('click', () => {
+    CL.mapv = b.dataset.mapvar;
+    document.querySelectorAll('.cl [data-mapvar]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    dash.draw('mapa'); dash.draw('mapa-leg');
+  }));
+  document.querySelectorAll('.cl .reg').forEach((d) => d.addEventListener('click', () => { CL.rc = d.dataset.reg; document.querySelectorAll('#cl-rc').forEach((s) => { s.value = CL.rc; }); dash.draw('rc'); document.getElementById('chuva-anos')?.scrollIntoView({ behavior: 'smooth' }); }));
+  document.querySelectorAll('#cl-rc').forEach((s) => s.addEventListener('change', () => { CL.rc = s.value; dash.draw('rc'); }));
+
+  dash.draw('mapa', (el) => {
+    const S = dash.data('semestre'), G = dash.data('ufs');
+    if (S.status !== 'ok' || G.status !== 'ok') { el.replaceChildren(); if (S.status === 'error' || G.status === 'error') { const p = document.createElement('p'); p.className = 'muted'; p.textContent = 'Falha ao carregar o mapa.'; el.appendChild(p); } return; }
+    const by = new Map(S.data.map((r) => [r.unidade, r]));
+    const feats = G.data.map((g) => ({ type: 'Feature', properties: { uf: g.uf, nome: g.nome }, geometry: typeof g.geometria === 'string' ? JSON.parse(g.geometria) : g.geometria }));
+    const fc = { type: 'FeatureCollection', features: feats };
+    const W = el.clientWidth || 500, H = Math.min(560, Math.max(380, W * 0.95));
+    const proj = d3.geoMercator().fitExtent([[6, 6], [W - 6, H - 6]], fc); const path = d3.geoPath(proj);
+    const svg = d3.create('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Mapa do Brasil por estado com a variação da chuva no 2º semestre de 2026');
+    const tip = CL.tip(el);
+    svg.append('g').selectAll('path').data(feats).join('path').attr('d', path)
+      .style('fill', (f) => (by.get(f.properties.uf) ? col(by.get(f.properties.uf)) : 'var(--color-bg)'))
+      .style('stroke', 'var(--color-panel)').style('stroke-width', 1)
+      .on('pointermove', (ev, f) => { const r = by.get(f.properties.uf); if (r) tip.show(ev, [f.properties.nome + ' (' + r.regiao + ')', `2026: ${Math.round(r.prcp)} mm · normal ${Math.round(r.n_prcp)} mm`, `${mm(r.d_prcp)} · ${CL.fmtP(r.p_prcp)} da normal`]); })
+      .on('pointerleave', () => tip.hide())
+      .on('click', (ev, f) => CL.setUnit && CL.setUnit(f.properties.uf));
+    // contorno das regiões
+    const REG = ['Norte', 'Nordeste', 'Centro-Oeste', 'Sudeste', 'Sul'];
+    REG.forEach((rg) => {
+      const fs = feats.filter((f) => by.get(f.properties.uf)?.regiao === rg);
+      const rr = by.get(rg); if (!fs.length || !rr) return;
+      const c = proj(d3.geoCentroid({ type: 'FeatureCollection', features: fs }));
+      const g = svg.append('g').attr('transform', `translate(${c[0]},${c[1]})`).style('pointer-events', 'none');
+      const t1 = rg, t2 = CL.mapv === 'p' ? CL.fmtP(rr.p_prcp) : mm(rr.d_prcp);
+      const txt = g.append('text').attr('text-anchor', 'middle');
+      txt.append('tspan').attr('x', 0).attr('dy', '-0.2em').style('font-weight', 600).text(t1);
+      txt.append('tspan').attr('x', 0).attr('dy', '1.2em').style('font-weight', 600).text(t2);
+      txt.style('fill', '#111').style('paint-order', 'stroke').style('stroke', 'rgba(255,255,255,.85)').style('stroke-width', 3).style('font-size', '12px');
+    });
+    const t = el.querySelector(':scope > .tip');
+    el.replaceChildren(svg.node()); if (t) el.appendChild(t);
+  });
+  dash.draw('mapa-leg', (el) => {
+    const items = CL.mapv === 'p'
+      ? [[25, '≤25%'], [60, '60%'], [100, 'normal'], [160, '160%'], [400, '≥400%']].map(([v, t]) => [colorP(Math.log(v / 100)), t])
+      : [[-400, '≤ −400 mm'], [-150, '−150'], [0, 'normal'], [150, '+150'], [400, '≥ +400 mm']].map(([v, t]) => [colorD(v), t]);
+    el.replaceChildren(...items.map(([c, t]) => { const s = document.createElement('span'); const i = document.createElement('i'); i.className = 'swb'; i.style.opacity = 1; i.style.background = c; s.append(i, t); return s; }));
+  });
+  ['BR', 'Norte', 'Nordeste', 'Centro-Oeste', 'Sudeste', 'Sul'].forEach((u) => {
+    dash.draw('rg-' + u, (el) => {
+      const S = dash.data('semestre'); const r = S.status === 'ok' ? S.data.find((q) => q.unidade === u) : null;
+      el.setAttribute('data-source', 'semestre'); el.setAttribute('data-field', 'd_prcp'); el.setAttribute('data-where', 'unidade=' + encodeURIComponent(u));
+      el.textContent = r ? mm(r.d_prcp) : '—';
+      const box = el.parentElement; if (box && r) box.style.borderLeftColor = colorP(Math.log(Math.max(r.p_prcp, 1) / 100));
+    });
+    dash.draw('rgp-' + u, (el) => {
+      const S = dash.data('semestre'); const r = S.status === 'ok' ? S.data.find((q) => q.unidade === u) : null;
+      el.textContent = r ? `${Math.round(r.prcp)} mm em 2026 vs ${Math.round(r.n_prcp)} normais (${CL.fmtP(r.p_prcp)})` : '—';
+    });
+  });
+
+  // Chuva mês a mês, anos recentes
+  const MESL = { 7: 'jul', 8: 'ago', 9: 'set', 10: 'out', 11: 'nov', 12: 'dez' };
+  function panel(rows, unit, W, small) {
+    const H = small ? 230 : 320, m = { t: 34, r: 12, b: 24, l: 40 };
+    const R = rows.filter((r) => r.unidade === unit && r.ano >= 2016);
+    const months = [...new Set(R.map((r) => r.m))].sort((a, b) => a - b);
+    const years = d3.range(2016, 2026);
+    const avg = months.map((mm_) => ({ m: mm_, v: d3.mean(R.filter((r) => r.m === mm_ && r.ano < 2026), (r) => r.prcp) }));
+    const cur = months.map((mm_) => R.find((r) => r.m === mm_ && r.ano === 2026)).filter(Boolean);
+    const x = d3.scalePoint().domain(months).range([m.l + 10, W - m.r - 10]);
+    const y = d3.scaleLinear().domain([0, d3.max(R, (r) => r.prcp) * 1.08 || 10]).nice().range([H - m.b, m.t]);
+    const svg = d3.create('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Chuva mensal 2016–2026 em ' + (CL.NOMES[unit] || unit));
+    svg.append('g').selectAll('line').data(y.ticks(4)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).style('stroke', 'var(--cds-chart-grid)');
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(0)).call((g) => g.select('.domain').remove());
+    svg.append('g').selectAll('text').data(months).join('text').attr('x', (d) => x(d)).attr('y', H - 6).attr('text-anchor', 'middle').text((d) => MESL[d] + (R.find((r) => r.m === d)?.parcial ? '*' : ''));
+    const line = d3.line().x((d) => x(d.m)).y((d) => y(d.v));
+    years.forEach((yr) => svg.append('path').datum(months.map((mm_) => ({ m: mm_, v: (R.find((r) => r.m === mm_ && r.ano === yr) || {}).prcp || 0 }))).attr('d', line).style('fill', 'none').style('stroke', 'var(--cds-chart-muted)').style('stroke-width', 1).style('opacity', 0.7));
+    svg.append('path').datum(avg).attr('d', line).style('fill', 'none').style('stroke', 'var(--cds-chart-reference)').style('stroke-width', 1.5).style('stroke-dasharray', '5 3');
+    svg.append('path').datum(cur.map((r) => ({ m: r.m, v: r.prcp }))).attr('d', line).style('fill', 'none').style('stroke', '#257de0').style('stroke-width', 3);
+    svg.append('g').selectAll('circle').data(cur).join('circle').attr('cx', (r) => x(r.m)).attr('cy', (r) => y(r.prcp)).attr('r', 4.5).style('fill', '#257de0').style('stroke', 'var(--color-panel)').style('stroke-width', 2);
+    svg.append('g').selectAll('text').data(cur).join('text').attr('class', 'lab').attr('text-anchor', 'middle').attr('x', (r) => x(r.m)).attr('y', m.t - 10)
+      .style('font-weight', 600).text((r) => { const a = avg.find((q) => q.m === r.m).v; return (r.prcp - a >= 0 ? '+' : '−') + Math.abs(Math.round(r.prcp - a)); });
+    const tot26 = d3.sum(cur, (r) => r.prcp), totA = d3.sum(avg, (a) => a.v);
+    const tip = CL.tip;
+    return { svg, x, months, R, avg, tot26, totA, m, H };
+  }
+  dash.draw('rc', (el) => {
+    const D = dash.data('chuva_mensal');
+    if (D.status !== 'ok') { el.replaceChildren(); if (D.status === 'error') { const p = document.createElement('p'); p.className = 'muted'; p.textContent = 'Falha ao carregar o gráfico de chuva.'; el.appendChild(p); } return; }
+    const units = CL.rc === 'ALL' ? ['BR', 'Norte', 'Nordeste', 'Centro-Oeste', 'Sudeste', 'Sul'] : [CL.rc];
+    el.style.gridTemplateColumns = units.length > 1 ? '' : '1fr';
+    const full = el.clientWidth || 600;
+    const W = units.length > 1 ? Math.max(260, Math.floor(full >= 900 ? (full - 32) / 3 : full >= 580 ? (full - 16) / 2 : full)) : full;
+    const kids = units.map((u) => {
+      const box = document.createElement('div'); box.className = 'rc';
+      const p = panel(D.data, u, W - 2, units.length > 1);
+      const h = document.createElement('div'); h.style.fontWeight = '600'; h.textContent = CL.NOMES[u] || u;
+      const s = document.createElement('div'); s.className = 'muted';
+      const diff = p.tot26 - p.totA;
+      s.textContent = `Jul–dez: ${Math.round(p.tot26)} mm em 2026 vs ${Math.round(p.totA)} mm na média 2016–2025 (${diff >= 0 ? '+' : '−'}${Math.abs(Math.round(diff))} mm, ${Math.round(100 * p.tot26 / p.totA)}%)`;
+      const t = CL.tip(box);
+      p.svg.append('g').selectAll('rect').data(p.months).join('rect')
+        .attr('x', (mm_, i) => (i === 0 ? p.m.l : (p.x(p.months[i - 1]) + p.x(mm_)) / 2)).attr('width', p.x.step()).attr('y', 0).attr('height', p.H).style('fill', 'transparent')
+        .on('pointermove', (ev, mm_) => {
+          const c = p.R.find((r) => r.m === mm_ && r.ano === 2026); const a = p.avg.find((q) => q.m === mm_).v;
+          const rk = p.R.filter((r) => r.m === mm_).sort((q, w) => w.prcp - q.prcp);
+          const mx = rk[0];
+          t.show(ev, [MESL[mm_] + (c && c.parcial ? ' (1º ao último dia)' : ''), c ? `2026: ${Math.round(c.prcp)} mm` : '2026: —', `Média 2016–2025: ${Math.round(a)} mm`, c ? `Diferença: ${c.prcp - a >= 0 ? '+' : '−'}${Math.abs(Math.round(c.prcp - a))} mm` : '', `Mais chuvoso desde 2016: ${mx.ano} (${Math.round(mx.prcp)} mm)`].filter(Boolean));
+        }).on('pointerleave', () => t.hide());
+      const tipEl = box.querySelector(':scope > .tip');
+      box.replaceChildren(h, s, p.svg.node()); if (tipEl) box.appendChild(tipEl);
+      return box;
+    });
+    el.replaceChildren(...kids);
   });
 })();
 </script>
